@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YouTuber人生スロット</title>
+<style>
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Noto Sans JP", sans-serif;
+    background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+    color: white;
+    margin: 0;
+    padding: 20px;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  .container {
+    max-width: 420px;
+    width: 100%;
+    background: #0d0d1a;
+    border-radius: 20px;
+    padding: 24px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+    text-align: center;
+  }
+  h1 {
+    font-size: 28px;
+    background: linear-gradient(90deg, #ff6b6b, #feca57, #48dbfb, #ff9ff3);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin: 0 0 8px 0;
+  }
+  .subtitle { color: #aaa; font-size: 14px; margin-bottom: 20px; }
+  button {
+    background: linear-gradient(90deg, #ff6b6b, #ee5a24);
+    color: white;
+    border: none;
+    padding: 16px 32px;
+    font-size: 18px;
+    border-radius: 50px;
+    cursor: pointer;
+    margin: 10px 0;
+    width: 100%;
+    font-weight: bold;
+  }
+  button:hover { opacity: 0.9; }
+  button.secondary { background: #333; }
+  .result {
+    margin-top: 20px;
+    padding: 20px;
+    background: #111;
+    border-radius: 16px;
+    border: 2px solid #333;
+    display: none;
+  }
+  .title { font-size: 22px; font-weight: bold; color: #feca57; margin: 10px 0; }
+  .stats { font-size: 16px; line-height: 1.6; }
+  .overall { font-size: 48px; font-weight: bold; background: linear-gradient(90deg, #ff6b6b, #48dbfb); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .rank { font-size: 32px; color: #48dbfb; }
+  .share-text {
+    background: #222;
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    text-align: left;
+    margin: 15px 0;
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+  .life-count { color: #888; font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>YouTuber人生スロット</h1>
+  <div class="subtitle">大成功できる確率はわずか0.3%<br>同世代の志望者 50,000人の1人になる</div>
+  
+  <div class="life-count" id="lifeCount">1回目の人生</div>
+  <button onclick="play()">人生を回す</button>
+  <button class="secondary" onclick="play()">もう1回</button>
+  
+  <div class="result" id="result">
+    <div class="title" id="resTitle"></div>
+    <div class="overall" id="resOverall"></div>
+    <div class="stats" id="resStats"></div>
+    <div class="share-text" id="shareText"></div>
+    <button onclick="copyShare()">結果をコピーしてXに投稿</button>
+  </div>
+</div>
+
+<script>
+let life = 1;
+
+function play() {
+  life++;
+  document.getElementById('lifeCount').textContent = life + '回目の人生';
+  
+  const talent = weightedRandom([1,2,3,4,5,6], [25,25,20,15,10,5]);
+  let overall = Math.floor(Math.random() * 400) + 180 + (talent - 3) * 35;
+  overall = Math.max(150, Math.min(650, overall));
+  
+  const total = 50000;
+  const percentile = Math.max(0.001, Math.min(0.999, (650 - overall) / 500 + (Math.random() - 0.5) * 0.1));
+  const rank = Math.max(1, Math.floor(total * percentile));
+  
+  const roll = Math.random();
+  const isLegend = roll < 0.003;
+  const isSuccess = roll < 0.025;
+  const isMid = roll < 0.18 || overall > 450;
+  
+  const titles = {
+    low: ["日常Vlogの人", "メイク動画の見習い", "登録者300人の女の子", "企画に悩む投稿者", "かわいいだけじゃ伸びない人", "コメント欄の住人"],
+    mid: ["バズりメイクの星", "カフェ巡り系の人気者", "自撮り上手", "コメントで盛り上がる人", "企業案件候補", "再生回数職人"],
+    high: ["登録者5万の日常系", "ファッション系中堅", "コラボで伸びた人", "安定収益の女の子", "企業案件の常連"],
+    pro: ["伝説のバズり女の子", "登録者100万の星", "YouTuber界のアイドル", "収益の柱になった人", "業界を賑わせた女の子"]
+  };
+  
+  let title, subs, years, tag, status;
+  if (isLegend) {
+    title = randomChoice(titles.pro);
+    subs = Math.floor(Math.random() * 2200000) + 800000;
+    years = Math.floor(Math.random() * 8) + 4;
+    tag = "【伝説】";
+    status = `登録者${Math.floor(subs/10000)}万 活動${years}年 ${tag}`;
+  } else if (isSuccess) {
+    title = randomChoice(titles.high);
+    subs = Math.floor(Math.random() * 400000) + 80000;
+    years = Math.floor(Math.random() * 6) + 3;
+    tag = "【成功】";
+    status = `登録者${Math.floor(subs/10000)}万 活動${years}年`;
+  } else if (isMid) {
+    title = randomChoice(titles.mid);
+    subs = Math.floor(Math.random() * 37000) + 3000;
+    years = Math.floor(Math.random() * 4) + 2;
+    tag = "";
+    status = `登録者${subs.toLocaleString()}人 活動${years}年`;
+  } else {
+    title = randomChoice(titles.low);
+    subs = Math.floor(Math.random() * 2800) + 200;
+    years = Math.floor(Math.random() * 3) + 1;
+    tag = "";
+    status = `登録者${subs.toLocaleString()}人 活動${years}年`;
+  }
+  
+  const growth = randomChoice(["早熟", "普通", "晩成"]);
+  
+  document.getElementById('resTitle').textContent = `「${title}」`;
+  document.getElementById('resOverall').textContent = overall;
+  document.getElementById('resStats').innerHTML = `
+    同世代志望者 50,000人中 <span class="rank">${rank.toLocaleString()}位</span> ${tag}<br>
+    ${status}<br>
+    素質 設定${talent} / 成長の型 ${growth}
+  `;
+  
+  const share = `YouTuber人生スロットで「${title}」になった。
+総合${overall}・同世代志望者50,000人中${rank.toLocaleString()}位 ${tag}
+${status}
+素質 設定${talent} / 成長の型 ${growth}
+#YouTuber人生スロット`;
+  
+  document.getElementById('shareText').textContent = share;
+  document.getElementById('result').style.display = 'block';
+  
+  if (isLegend) {
+    document.getElementById('resTitle').style.color = '#ff9ff3';
+  }
+}
+
+function weightedRandom(items, weights) {
+  const total = weights.reduce((a,b) => a+b, 0);
+  let r = Math.random() * total;
+  for (let i = 0; i < items.length; i++) {
+    if (r < weights[i]) return items[i];
+    r -= weights[i];
+  }
+  return items[items.length - 1];
+}
+
+function randomChoice(arr) {
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+
+function copyShare() {
+  const text = document.getElementById('shareText').textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    alert('結果をコピーしました！Xに貼り付けてね🔥');
+  }).catch(() => {
+    alert('コピーに失敗しました。手動で選択してコピーしてね');
+  });
+}
+</script>
+</body>
+</html>
